@@ -61,12 +61,14 @@ end
 
 function atl_server_statistics.on_player_leave(player)
 	atl_server_statistics.update_playtime_on_stats(atl_server_statistics.get_player_name(player))
+	atl_server_statistics.save()
 end
 
 function atl_server_statistics.on_shutdown()
 	for _, player in ipairs(minetest.get_connected_players()) do
 		atl_server_statistics.update_playtime_on_stats(atl_server_statistics.get_player_name(player))
 	end
+	atl_server_statistics.save()
 end
 
 -- minetest.register_on_joinplayer(atl_server_statistics.on_player_join)

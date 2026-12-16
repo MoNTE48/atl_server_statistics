@@ -54,17 +54,15 @@ end
 
 local function generate_stats_table(stats_name, player_name)
 	local players_stats = {}
-	local mod_storage = atl_server_statistics.mod_storage
-	local all_keys = mod_storage:to_table().fields
+	local all_fields = atl_server_statistics.get_all_fields()
 
 	local suffix = "_" .. stats_name
 	local banned = build_banned_table()
-	for key, _ in pairs(all_keys) do
+	for key, value in pairs(all_fields) do
 		if key:sub(-#suffix) == suffix then
 			local name = key:sub(1, -#suffix - 1)
 			if name ~= "" and not banned[name] then
-				local stat_value = mod_storage:get_int(key)
-				table.insert(players_stats, {name = name, value = stat_value})
+				table.insert(players_stats, {name = name, value = tonumber(value) or 0})
 			end
 		end
 	end

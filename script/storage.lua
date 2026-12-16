@@ -1,12 +1,43 @@
 local have_xban = minetest.global_exists("xban")
 
+local mod_storage = atl_server_statistics.mod_storage
+
+-- Any change makes the engine rewrite the whole storage file, so collect them
+local SAVE_INTERVAL = 300
+local unsaved = {}
+
+function atl_server_statistics.save()
+	for field, value in pairs(unsaved) do
+		mod_storage:set_int(field, value)
+	end
+	unsaved = {}
+end
+
+local function periodic_save()
+	atl_server_statistics.save()
+	minetest.after(SAVE_INTERVAL, periodic_save)
+end
+minetest.after(SAVE_INTERVAL, periodic_save)
+
+function atl_server_statistics.get_all_fields()
+	local fields = mod_storage:to_table().fields
+	for field, value in pairs(unsaved) do
+		fields[field] = value
+	end
+	return fields
+end
+
 function atl_server_statistics.get_value(player_name, key)
-	return player_name and atl_server_statistics.mod_storage:get_int(player_name .. "_" .. key) or 0
+	if not player_name then
+		return 0
+	end
+	local field = player_name .. "_" .. key
+	return unsaved[field] or mod_storage:get_int(field)
 end
 
 function atl_server_statistics.increment_value(player_name, key, amount)
 	local new_value = atl_server_statistics.get_value(player_name, key) + (amount or 0)
-	atl_server_statistics.mod_storage:set_int(player_name .. "_" .. key, new_value)
+	unsaved[player_name .. "_" .. key] = new_value
 	return new_value
 end
 
@@ -32,7 +63,7 @@ end
 
 function atl_server_statistics.reset_player_stats(player_name)
 	for _, stat in ipairs(atl_server_statistics.statistics) do
-		atl_server_statistics.mod_storage:set_int(player_name .. "_" .. stat, 0)
+		unsaved[player_name .. "_" .. stat] = 0
 	end
 end
 
