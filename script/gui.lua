@@ -62,7 +62,7 @@ local function generate_stats_table(stats_name, player_name)
 	for key, _ in pairs(all_keys) do
 		if key:sub(-#suffix) == suffix then
 			local name = key:sub(1, -#suffix - 1)
-			if not banned[name] then
+			if name ~= "" and not banned[name] then
 				local stat_value = mod_storage:get_int(key)
 				table.insert(players_stats, {name = name, value = stat_value})
 			end

@@ -3,8 +3,9 @@ function atl_server_statistics.get_player_name(player)
 		return player -- already is name
 	end
 
-	if not player or type(player) ~= "userdata" or not player:is_player() then
-		return ""
+	-- Pipeworks machines dig and place with fake players
+	if not minetest.is_player(player) or player.is_fake_player then
+		return nil
 	end
 
 	return player:get_player_name()
